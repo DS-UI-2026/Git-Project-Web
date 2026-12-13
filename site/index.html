@@ -1589,23 +1589,11 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>۱. بستر سرور و API شبکه</strong><br /><span class="badge badge-blue">Server Base</span></td>
-              <td>ارتقای <code>push</code>، <code>pull</code>، <code>clone</code> و <code>pull-request</code> از پوشه
-                محلی به معماری کلاینت-سرور شبکه (Socket یا HTTP API). سرور مخزن‌ها را با آدرس اختصاصی (مانند
-                <code>host:port/&lt;repository_name&gt;</code>) ارائه می‌دهد، <code>git remote</code> این آدرس را
-                می‌پذیرد و مخزن جدید با اولین <code>push</code> روی سرور ساخته می‌شود. مدیریت اتصالات کلاینت‌ها باید با
-                Thread Pool (در جاوا: <code>ExecutorService</code>؛ ایجاد Thread خام مجاز نیست) انجام شود، منابع Socket
-                و فایل‌ها هنگام قطع ارتباط ایمن آزاد شوند و تغییرات هم‌زمان روی هر مخزن با قفل اختصاصی همان مخزن (مانند
-                <code>synchronized</code>) همگام‌سازی گردند. در سایر زبان‌ها معادل Thread Pool همان زبان مجاز است (مانند
-                <code>ThreadPoolExecutor</code> در پایتون). آدرسی که به شکل <code>host:port/&lt;repository_name&gt;</code>
-                باشد (با <code>port</code> عددی) آدرس شبکه است و هر آدرس دیگر مانند بخش پایه مسیر پوشه محلی در نظر گرفته
-                می‌شود؛ بنابراین مسیرهای ویندوزی مانند <code>C:\repo</code> با آدرس شبکه اشتباه نمی‌شوند. نحوه اجرای سرور
-                آزاد است (برنامه جداگانه یا حالت اجرای جداگانه همان برنامه)، اما پورت و پوشه نگهداری مخزن‌ها روی سرور باید
-                قابل تنظیم باشد. پروتکل ارتباطی آزاد است، اما هر درخواست باید نام مخزن، نوع عملیات و داده‌های لازم را داشته
-                باشد و هر پاسخ با <code>OK</code> یا <code>ERROR &lt;message&gt;</code> شروع شود. قوانین و پیش‌شرط‌های
-                <code>push</code>، <code>pull</code>، <code>clone</code> و <code>pull-request</code> همان قوانین بخش پایه
-                است و فقط محل مخزن ریموت تغییر می‌کند. احراز هویت در این بخش الزامی نیست. اگر سرور در دسترس نباشد، اتصال
-                قطع شود یا مخزن وجود نداشته باشد، کلاینت پیام خطای روشن نمایش می‌دهد و برنامه متوقف نمی‌شود.
+              <td><strong>۱. بستر ابری و مخزن آروان‌کلاد</strong><br /><span class="badge badge-blue">Object Storage (S3)</span></td>
+              <td>در این بخش، به جای پیاده‌سازی سرور اختصاصی، از سرویس ذخیره‌سازی ابری <strong>آروان‌کلاد (ArvanCloud Object Storage)</strong> برای آپلود و نگهداری فایل‌ها استفاده می‌کنید:<br />
+                <strong>ساخت حساب و باکت:</strong> وارد پنل آروان‌کلاد (<code>https://panel.arvancloud.ir</code>) شوید، در بخش فضای ذخیره‌سازی ابری (Object Storage) یک <strong>Bucket</strong> بسازید و مقادیر <code>Endpoint URL</code> (مانند <code>https://s3.ir-thr-at1.arvanstorage.ir</code>)، <code>Access Key</code> و <code>Secret Key</code> را دریافت کنید. این کلیدها نباید داخل کد یا تاریخچه ریپازیتوری قرار بگیرند و باید از متغیر محیطی یا فایل تنظیمات ثبت‌شده در <code>.gitignore</code> خوانده شوند.<br />
+                <strong>کتابخانه‌های مجاز:</strong> اتصال با پروتکل استاندارد S3 انجام می‌شود و استفاده از کتابخانه رسمی S3 در زبان پروژه (مانند <code>software.amazon.awssdk:s3</code> در جاوا، <code>AWSSDK.S3</code> در <span dir="ltr">C#</span>، <code>boto3</code> در پایتون یا <code>@aws-sdk/client-s3</code> در Node.js) با تنظیم <code>ServiceURL</code> و فعال‌سازی <code>ForcePathStyle</code> فقط در لایه ارتباط با ریموت مجاز است.<br />
+                <strong>نحوه استفاده و آپلود فایل‌ها:</strong> آدرس باکت (<code>https://&lt;endpoint&gt;/&lt;bucket-name&gt;</code>) به برنامه داده می‌شود (مسیرهای محلی همچنان مثل بخش پایه کار می‌کنند). نیازی به شبیه‌سازی کامل رفتار گیت‌هاب نیست؛ هنگام <code>push</code> فایل‌ها با مسیر نسبی (جداکننده <code>/</code>) با متد <code>PutObject</code> روی باکت آپلود می‌شوند و هنگام <code>clone</code> (و دریافت فایل‌ها) با <code>ListObjectsV2</code> (با پشتیبانی از <code>ContinuationToken</code>) و <code>GetObject</code> دانلود و ذخیره می‌گردند. در صورت قطعی اینترنت، کلید نامعتبر یا نبودن باکت، برنامه نباید کرش کند و پیام خطای روشن نمایش می‌دهد.
               </td>
             </tr>
             <tr>
